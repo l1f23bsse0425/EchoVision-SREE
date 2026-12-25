@@ -197,3 +197,36 @@ body.high-contrast .btn-success { color: #000; }
   text-align: center; padding: 18px; margin-top: 28px;
   border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88em;
 }
+
+/* EV-15: AI Natural Language Search styles */
+.badge-v2 { background: #e6f4ea; color: #1b6e42; border-color: #1b6e42; }
+.ai-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 12px; border: 2px solid var(--primary); border-radius: 8px;
+  background: var(--accent); color: var(--primary-dark);
+  font-weight: 700; font-size: 0.9em; cursor: pointer;
+}
+.ai-toggle input { width: 16px; height: 16px; cursor: pointer; }
+.prompt-chips {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -4px 0 14px 0;
+}
+.chips-label { font-size: 0.88em; font-weight: 600; color: var(--muted); }
+.chip-btn {
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px dashed var(--primary); background: var(--surface);
+  color: var(--primary); font-size: 0.85em; font-weight: 600; cursor: pointer;
+}
+.chip-btn:hover, .chip-btn:focus { background: var(--accent); }
+.ai-panel {
+  background: #eef6f0; border: 2px solid #1b6e42; border-radius: 12px;
+  padding: 12px 16px; margin-bottom: 14px;
+}
+body.high-contrast .ai-panel { background: #111; border-color: #39d353; }
+.ai-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.ai-badge {
+  background: #1b6e42; color: #fff; font-size: 0.78em; font-weight: 700;
+  padding: 2px 10px; border-radius: 999px;
+}
+.ai-latency { font-size: 0.82em; color: var(--muted); font-weight: 600; }
+.ai-summary-text { margin: 4px 0; font-weight: 700; }
+.ai-filters-text { margin: 0; font-size: 0.88em; color: var(--muted); }

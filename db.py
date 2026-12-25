@@ -136,6 +136,15 @@ def init_db(db_path=None):
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS ai_search_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        query TEXT NOT NULL,
+        mode TEXT NOT NULL,
+        result_count INTEGER NOT NULL,
+        latency_ms REAL NOT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
     """)
 
     count = cur.execute("SELECT COUNT(*) FROM products").fetchone()[0]

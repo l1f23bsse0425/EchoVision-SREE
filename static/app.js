@@ -92,6 +92,40 @@ async function loadCategories() {
 }
 
 async function loadProducts(query = "") {
+  const aiPanel = document.getElementById("ai-search-panel");
+  const useAI = document.getElementById("ai-search-toggle")?.checked;
+
+  if (query && useAI) {
+    const res = await api("/api/search/ai", {
+      method: "POST",
+      body: JSON.stringify({ query }),
+    });
+    if (!res.ok) return;
+    const d = res.data;
+    const badgeMap = {
+      "gemini-api": "Gemini 2.5 Flash API",
+      "local-nlp-fallback": "AI Fallback Mode (Local NLP)",
+      "keyword-fallback": "Keyword Backup Mode",
+    };
+    document.getElementById("ai-mode-badge").textContent = badgeMap[d.mode] || "AI Search";
+    document.getElementById("ai-latency").textContent = `Response time: ${d.latency_ms} ms`;
+    document.getElementById("ai-summary-text").textContent = d.summary || "";
+    const f = d.filters || {};
+    const fParts = [];
+    if (f.category) fParts.push(`Category: ${f.category}`);
+    if (f.color) fParts.push(`Color: ${f.color}`);
+    if (f.max_price != null) fParts.push(`Max price: Rs. ${f.max_price.toLocaleString()}`);
+    if (f.min_price != null) fParts.push(`Min price: Rs. ${f.min_price.toLocaleString()}`);
+    if (f.sort === "price_asc") fParts.push("Sort: Lowest price first");
+    document.getElementById("ai-filters-text").textContent =
+      fParts.length ? `Detected intent: ${fParts.join(" • ")}` : (d.warning || "Processed via EchoVision AI search service.");
+    aiPanel.classList.remove("hidden");
+    renderProducts(d.products, query);
+    announce(d.summary, true);
+    return;
+  }
+
+  aiPanel.classList.add("hidden");
   const params = new URLSearchParams();
   if (selectedCategory !== "All") params.set("category", selectedCategory);
   if (query) params.set("q", query);
@@ -295,8 +329,19 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("clear-search-btn").addEventListener("click", () => {
     document.getElementById("search-input").value = "";
     selectedCategory = "All";
+    document.getElementById("ai-search-panel").classList.add("hidden");
     loadCategories();
     loadProducts("");
+  });
+
+  document.querySelectorAll(".chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("search-input").value = btn.dataset.query;
+      document.getElementById("ai-search-toggle").checked = true;
+      selectedCategory = "All";
+      loadCategories();
+      loadProducts(btn.dataset.query);
+    });
   });
 
   document.getElementById("voice-search-btn").addEventListener("click", () => {

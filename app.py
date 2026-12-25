@@ -9,6 +9,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+import ai_search_service
 import auth_service
 import db
 import order_service
@@ -130,6 +131,11 @@ class EchoVisionHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         body = self._read_json()
 
+        if path == "/api/search/ai":
+            payload = ai_search_service.ai_search(body.get("query", ""))
+            self._send_json(payload, 200)
+            return
+
         if path == "/api/auth/register":
             ok, payload = auth_service.register_user(
                 body.get("name"), body.get("email"), body.get("password")
@@ -220,7 +226,7 @@ class EchoVisionHandler(BaseHTTPRequestHandler):
 def run_server(host="127.0.0.1", port=5000):
     db.init_db()
     server = ThreadingHTTPServer((host, port), EchoVisionHandler)
-    print(f"EchoVision v1.0 running at http://{host}:{port}")
+    print(f"EchoVision v2.0 (Sprint 3) running at http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

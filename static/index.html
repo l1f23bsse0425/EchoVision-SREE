@@ -19,7 +19,7 @@
     </div>
 
     <div class="a11y-controls" aria-label="Accessibility controls">
-      <span class="version-badge" id="version-badge">Version 1.0</span>
+      <span class="version-badge badge-v2" id="version-badge">Version 2.0 &bull; Sprint 3</span>
       <button type="button" id="toggle-contrast" class="btn-outline">High Contrast</button>
       <button type="button" id="toggle-font" class="btn-outline">Larger Text</button>
       <button type="button" id="stop-global-speech" class="btn-outline">Stop Audio</button>
@@ -43,17 +43,38 @@
     <!-- EV-3 & EV-4: Browse and Search -->
     <section id="view-browse" class="view active" aria-labelledby="browse-heading">
       <div class="section-head">
-        <h2 id="browse-heading">Browse Products</h2>
-        <p class="muted">Filter by category or search by product name.</p>
+        <h2 id="browse-heading">Browse &amp; AI Search</h2>
+        <p class="muted">Type or speak naturally (e.g. "cheap red shoes" or "audio under 4000"), or turn off AI Search to use basic keyword search.</p>
       </div>
 
       <form id="search-form" class="search-bar" role="search">
         <label for="search-input" class="sr-only">Search products</label>
-        <input id="search-input" type="text" placeholder="Search product by name (e.g. Sneakers, Watch)..." />
+        <input id="search-input" type="text" placeholder="Try: cheap red shoes, black winter jacket, audio under 4000..." />
+        <label class="ai-toggle" title="Use AI Natural Language Search (EV-15)">
+          <input type="checkbox" id="ai-search-toggle" checked />
+          <span>AI Search</span>
+        </label>
         <button type="button" id="voice-search-btn" class="btn-outline" title="Speak your search">Speak</button>
         <button type="submit" class="btn-primary">Search</button>
         <button type="button" id="clear-search-btn" class="btn-outline">Clear</button>
       </form>
+
+      <div class="prompt-chips" aria-label="Example AI searches">
+        <span class="chips-label">Try asking:</span>
+        <button type="button" class="chip-btn" data-query="cheap red shoes">cheap red shoes</button>
+        <button type="button" class="chip-btn" data-query="audio under 4000">audio under 4000</button>
+        <button type="button" class="chip-btn" data-query="black winter jacket">black winter jacket</button>
+        <button type="button" class="chip-btn" data-query="affordable home items">affordable home items</button>
+      </div>
+
+      <div id="ai-search-panel" class="ai-panel hidden" role="region" aria-label="AI Search Summary">
+        <div class="ai-panel-head">
+          <span class="ai-badge" id="ai-mode-badge">AI Search</span>
+          <span class="ai-latency" id="ai-latency"></span>
+        </div>
+        <p id="ai-summary-text" class="ai-summary-text"></p>
+        <p id="ai-filters-text" class="ai-filters-text"></p>
+      </div>
 
       <div id="category-tabs" class="category-tabs" role="group" aria-label="Product categories"></div>
       <div id="product-grid" class="product-grid" aria-live="polite"></div>
