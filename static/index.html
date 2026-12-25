@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoVision – Accessible Online Shopping</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="brand">
+      <div class="logo-circle" aria-hidden="true">EV</div>
+      <div>
+        <h1>EchoVision</h1>
+        <p class="subtitle">Voice-friendly shopping for visually impaired users</p>
+      </div>
+    </div>
+
+    <div class="a11y-controls" aria-label="Accessibility controls">
+      <span class="version-badge" id="version-badge">Version 1.0</span>
+      <button type="button" id="toggle-contrast" class="btn-outline">High Contrast</button>
+      <button type="button" id="toggle-font" class="btn-outline">Larger Text</button>
+      <button type="button" id="stop-global-speech" class="btn-outline">Stop Audio</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-view="browse">Browse &amp; Search</button>
+    <button type="button" class="nav-btn" data-view="cart">Cart (<span id="nav-cart-count">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="orders">Orders &amp; Tracking</button>
+    <button type="button" class="nav-btn" data-view="support">Support</button>
+    <button type="button" class="nav-btn" data-view="companion">Companion Mode</button>
+    <button type="button" class="nav-btn" data-view="auth" id="nav-auth-btn">Login / Register</button>
+  </nav>
+
+  <div id="live-banner" class="live-banner" role="status" aria-live="polite">
+    Welcome to EchoVision. Use the menu above or press Listen on any product to hear its details aloud.
+  </div>
+
+  <main id="main-content" class="container" role="main">
+    <!-- EV-3 & EV-4: Browse and Search -->
+    <section id="view-browse" class="view active" aria-labelledby="browse-heading">
+      <div class="section-head">
+        <h2 id="browse-heading">Browse Products</h2>
+        <p class="muted">Filter by category or search by product name.</p>
+      </div>
+
+      <form id="search-form" class="search-bar" role="search">
+        <label for="search-input" class="sr-only">Search products</label>
+        <input id="search-input" type="text" placeholder="Search product by name (e.g. Sneakers, Watch)..." />
+        <button type="button" id="voice-search-btn" class="btn-outline" title="Speak your search">Speak</button>
+        <button type="submit" class="btn-primary">Search</button>
+        <button type="button" id="clear-search-btn" class="btn-outline">Clear</button>
+      </form>
+
+      <div id="category-tabs" class="category-tabs" role="group" aria-label="Product categories"></div>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- EV-5: Product Details Modal -->
+    <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <button type="button" id="modal-close" class="btn-outline modal-close-btn">Close</button>
+        <p class="badge-cat" id="modal-category"></p>
+        <h3 id="modal-title"></h3>
+        <p class="price-lg" id="modal-price"></p>
+        <p id="modal-meta" class="muted"></p>
+        <p id="modal-description" class="desc-text"></p>
+        <div class="modal-actions">
+          <button type="button" id="modal-read" class="btn-primary">Read Aloud</button>
+          <button type="button" id="modal-pause" class="btn-outline">Pause / Resume</button>
+          <button type="button" id="modal-stop" class="btn-outline">Stop Audio</button>
+          <button type="button" id="modal-add-cart" class="btn-success">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EV-6 & EV-7: Cart and Checkout -->
+    <section id="view-cart" class="view" aria-labelledby="cart-heading">
+      <h2 id="cart-heading">Shopping Cart &amp; Checkout</h2>
+      <div id="cart-content"></div>
+      <div id="checkout-box" class="card hidden">
+        <h3>Checkout Details (EV-7)</h3>
+        <form id="checkout-form" class="form-stack">
+          <label>Receiver Name <input id="chk-name" type="text" required placeholder="Full name" /></label>
+          <label>Delivery Address <textarea id="chk-address" rows="2" required placeholder="House, street, city"></textarea></label>
+          <label>Phone Number <input id="chk-phone" type="tel" required placeholder="03XX-XXXXXXX" /></label>
+          <p class="summary-line" id="chk-summary"></p>
+          <div class="row-actions">
+            <button type="button" id="read-summary-btn" class="btn-outline">Read Summary Aloud</button>
+            <button type="submit" class="btn-success">Place Order</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- EV-8: Order Tracking -->
+    <section id="view-orders" class="view" aria-labelledby="orders-heading">
+      <h2 id="orders-heading">Order Tracking &amp; History</h2>
+      <div class="card">
+        <h3>Track Any Order</h3>
+        <form id="track-form" class="search-bar">
+          <label for="track-input" class="sr-only">Order number</label>
+          <input id="track-input" type="text" placeholder="Enter order number (e.g. EV-12345)" />
+          <button type="submit" class="btn-primary">Track Order</button>
+        </form>
+        <div id="track-result"></div>
+      </div>
+      <div id="orders-list" class="stack-list"></div>
+    </section>
+
+    <!-- EV-9: Customer Support -->
+    <section id="view-support" class="view" aria-labelledby="support-heading">
+      <h2 id="support-heading">Customer Support</h2>
+      <div class="card">
+        <p class="muted">Need help with an order or account? Send us a message below.</p>
+        <form id="support-form" class="form-stack">
+          <label>Your Email (optional) <input id="sup-email" type="email" placeholder="you@example.com" /></label>
+          <label>Message <textarea id="sup-message" rows="4" placeholder="Write or describe your question..."></textarea></label>
+          <button type="submit" class="btn-primary">Submit Support Request</button>
+        </form>
+        <div id="support-result"></div>
+      </div>
+    </section>
+
+    <!-- EV-10: Companion Mode -->
+    <section id="view-companion" class="view" aria-labelledby="companion-heading">
+      <h2 id="companion-heading">Companion Mode</h2>
+      <div class="card">
+        <p class="muted">Invite a trusted family member or friend to assist you during shopping. They can join only after you approve.</p>
+        <form id="companion-form" class="form-stack">
+          <label>Companion Name <input id="comp-name" type="text" required placeholder="e.g. Ayesha Khan" /></label>
+          <label>Companion Email <input id="comp-email" type="email" required placeholder="companion@example.com" /></label>
+          <button type="submit" class="btn-primary">Send Invite</button>
+        </form>
+      </div>
+      <div id="companion-list" class="stack-list"></div>
+    </section>
+
+    <!-- EV-1 & EV-2: Register and Login -->
+    <section id="view-auth" class="view" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Account</h2>
+      <div id="auth-logged-in" class="card hidden">
+        <p id="user-greeting"></p>
+        <button type="button" id="logout-btn" class="btn-outline">Log Out</button>
+      </div>
+      <div id="auth-forms" class="two-col">
+        <div class="card">
+          <h3>Log In (EV-2)</h3>
+          <form id="login-form" class="form-stack">
+            <label>Email <input id="login-email" type="email" required /></label>
+            <label>Password <input id="login-password" type="password" required /></label>
+            <button type="submit" class="btn-primary">Log In</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Register Account (EV-1)</h3>
+          <form id="register-form" class="form-stack">
+            <label>Full Name <input id="reg-name" type="text" required /></label>
+            <label>Email <input id="reg-email" type="email" required /></label>
+            <label>Password (min 8 chars) <input id="reg-password" type="password" required /></label>
+            <button type="submit" class="btn-success">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    EchoVision &bull; SESE4143 Software Re-engineering Term Project &bull; Syeda Wafa Nadir, Fatima Javed, Roha Sardar Ahmed
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
