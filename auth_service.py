@@ -1,11 +1,53 @@
 """
-Version 1.0 Authentication Service (EV-1 Register, EV-2 Login).
-Note: Intentionally stores passwords as plain text in v1.0 so that the
-EV-23 corrective maintenance task (password hashing & stronger validation)
-can be properly applied and tracked in Sprint 3.
+Authentication Service — Updated in Sprint 3 (EV-23 Corrective Maintenance).
+Fixes v1.0 plain-text password storage using PBKDF2-SHA256 with random salt,
+constant-time verification, and stricter registration validation.
 """
+import hashlib
+import hmac
+import re
 import secrets
 from db import get_connection
+
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+HASH_PREFIX = "pbkdf2_sha256"
+HASH_ITERATIONS = 100_000
+
+
+def hash_password(password, salt=None):
+    salt = salt or secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt.encode("utf-8"), HASH_ITERATIONS
+    ).hex()
+    return f"{HASH_PREFIX}${salt}${digest}"
+
+
+def is_hashed(stored_password):
+    return isinstance(stored_password, str) and stored_password.startswith(f"{HASH_PREFIX}$")
+
+
+def verify_password(password, stored_password):
+    if is_hashed(stored_password):
+        try:
+            _, salt, expected_digest = stored_password.split("$", 2)
+        except ValueError:
+            return False
+        actual = hash_password(password, salt=salt).split("$", 2)[2]
+        return hmac.compare_digest(actual, expected_digest)
+    # Legacy v1.0 plain-text check (auto-upgraded on login)
+    return hmac.compare_digest(password, stored_password or "")
+
+
+def validate_registration(name, email, password):
+    if len(name) < 2:
+        return "Full name must be at least 2 characters long."
+    if not EMAIL_RE.match(email):
+        return "Please enter a valid email address."
+    if len(password) < 8:
+        return "Password must be at least 8 characters long."
+    if not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
+        return "Password must include at least one letter and one number."
+    return None
 
 
 def register_user(name, email, password, db_path=None):
@@ -13,10 +55,9 @@ def register_user(name, email, password, db_path=None):
     email = (email or "").strip().lower()
     password = password or ""
 
-    if not name or not email or not password:
-        return False, {"error": "Name, email, and password are required."}
-    if len(password) < 8:
-        return False, {"error": "Password must be at least 8 characters long."}
+    error = validate_registration(name, email, password)
+    if error:
+        return False, {"error": error}
 
     conn = get_connection(db_path)
     try:
@@ -24,16 +65,17 @@ def register_user(name, email, password, db_path=None):
         if existing:
             return False, {"error": "This email is already registered."}
 
+        pw_hash = hash_password(password)
         cur = conn.execute(
             "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-            (name, email, password),  # v1.0 fault fixed later in EV-23
+            (name, email, pw_hash),
         )
         conn.commit()
         return True, {
             "id": cur.lastrowid,
             "name": name,
             "email": email,
-            "message": f"Account created successfully for {name}.",
+            "message": f"Account created securely for {name}.",
         }
     finally:
         conn.close()
@@ -52,8 +94,15 @@ def login_user(email, password, db_path=None):
             "SELECT id, name, email, password FROM users WHERE email = ?",
             (email,),
         ).fetchone()
-        if not row or row["password"] != password:
+        if not row or not verify_password(password, row["password"]):
             return False, {"error": "Invalid email or password."}
+
+        # Upgrade any legacy v1.0 plain-text password automatically
+        if not is_hashed(row["password"]):
+            conn.execute(
+                "UPDATE users SET password = ? WHERE id = ?",
+                (hash_password(password), row["id"]),
+            )
 
         token = secrets.token_hex(24)
         conn.execute(
