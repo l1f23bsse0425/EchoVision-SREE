@@ -103,7 +103,7 @@ async function loadProducts(query = "") {
     if (!res.ok) return;
     const d = res.data;
     const badgeMap = {
-      "gemini-api": "Gemini 2.5 Flash API",
+      "gemini-api": `Live Gemini API (${d.model || "gemini"})`,
       "local-nlp-fallback": "AI Fallback Mode (Local NLP)",
       "keyword-fallback": "Keyword Backup Mode",
     };

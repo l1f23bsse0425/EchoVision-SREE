@@ -19,8 +19,8 @@ import urllib.request
 import product_service
 from db import get_connection
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-GEMINI_TIMEOUT_SEC = float(os.environ.get("GEMINI_TIMEOUT_SEC", "5"))
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_TIMEOUT_SEC = float(os.environ.get("GEMINI_TIMEOUT_SEC", "8"))
 
 COLORS = ["red", "black", "blue", "white", "silver", "yellow", "green", "brown", "gold"]
 
@@ -61,7 +61,9 @@ def build_gemini_payload(query, catalog):
 
 
 def _call_gemini_api(query, catalog, api_key):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={api_key}"
+    model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    timeout = float(os.environ.get("GEMINI_TIMEOUT_SEC", str(GEMINI_TIMEOUT_SEC)))
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     payload = build_gemini_payload(query, catalog)
     req = urllib.request.Request(
         url,
@@ -69,14 +71,14 @@ def _call_gemini_api(query, catalog, api_key):
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=GEMINI_TIMEOUT_SEC) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
     raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.IGNORECASE).strip()
     parsed = json.loads(raw_text)
     ids = [int(x) for x in parsed.get("product_ids", [])]
     summary = str(parsed.get("summary", "")).strip()
-    return ids, summary
+    return ids, summary, model
 
 
 def parse_local_intent(query):
@@ -196,11 +198,12 @@ def ai_search(query, db_path=None, api_key=None):
     filters = {}
     summary = ""
     warning = None
+    model_used = None
 
     # 1. Try live Gemini API if configured
     if key:
         try:
-            ids, ai_summary = _call_gemini_api(query, catalog, key)
+            ids, ai_summary, model_used = _call_gemini_api(query, catalog, key)
             by_id = {p["id"]: p for p in catalog}
             results = [by_id[i] for i in ids if i in by_id]
             mode = "gemini-api"
@@ -253,6 +256,7 @@ def ai_search(query, db_path=None, api_key=None):
         "products": results,
         "count": len(results),
         "mode": mode,
+        "model": model_used,
         "filters": filters,
         "summary": summary,
         "warning": warning,
